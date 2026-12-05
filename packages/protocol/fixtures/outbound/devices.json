@@ -8,6 +8,7 @@
     ],
     "outputs": [
       { "id": "umc22-out", "name": "UMC22", "channelCount": 2, "isDefault": true }
-    ]
+    ],
+    "asioSupport": "unavailable"
   }
 }

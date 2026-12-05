@@ -4,6 +4,8 @@ using LeviMixer.Infrastructure.SystemAudio.Linux;
 using LeviMixer.Infrastructure.SystemAudio.Linux.Duplex;
 using LeviMixer.Infrastructure.SystemAudio.Linux.Processes;
 using LeviMixer.Infrastructure.SystemAudio.Windows;
+using LeviMixer.Infrastructure.SystemAudio.Windows.Asio;
+using LeviMixer.Infrastructure.SystemAudio.Windows.Asio.Native;
 
 namespace LeviMixer.Engine.Host.Composition;
 
@@ -41,6 +43,8 @@ internal static class PlatformAudioFactory
             new MiniaudioStereoCapture(new MiniaudioCaptureFactory(context)),
             new PolicyConfigDefaultOutput(context),
             new DefaultOutputJournal(DefaultOutputJournal.DefaultPath));
-        return new PlatformAudio(new VbCableAwareDeviceCatalog(deviceCatalog, capture), connections, capture, capture);
+        var asio = new NativeAsioDrivers();
+        var catalog = new AsioAwareDeviceCatalog(new VbCableAwareDeviceCatalog(deviceCatalog, capture), asio);
+        return new PlatformAudio(catalog, new AsioConnectionFactory(connections, asio), capture, capture);
     }
 }

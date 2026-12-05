@@ -1,3 +1,4 @@
+import type { AsioSupport } from '@levimixer/protocol';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -121,5 +122,50 @@ describe('App', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('A instalação do VB-Cable foi cancelada');
     expect(screen.getByRole('button', { name: 'Instalar VB-Cable' })).toBeEnabled();
+  });
+
+  describe('ASIO suggestion', () => {
+    const devicesWith = (asioSupport: AsioSupport) => ({
+      type: 'devices',
+      requestId: null,
+      payload: { inputs: [], outputs: [], asioSupport },
+    }) as const;
+
+    it('stays hidden when ASIO is not available on the platform', async () => {
+      await renderWithMixer(<App />);
+
+      expect(screen.queryByRole('button', { name: 'Baixar ASIO4ALL' })).not.toBeInTheDocument();
+    });
+
+    it('stays hidden when an ASIO driver is installed', async () => {
+      const { gateway } = await renderWithMixer(<App />);
+
+      gateway.emit({ kind: 'engine', message: devicesWith('ready') });
+
+      expect(screen.queryByRole('button', { name: 'Baixar ASIO4ALL' })).not.toBeInTheDocument();
+    });
+
+    it('opens the ASIO4ALL website and then checks the devices again', async () => {
+      const { gateway } = await renderWithMixer(<App />);
+      gateway.emit({ kind: 'engine', message: devicesWith('driverMissing') });
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Baixar ASIO4ALL' }));
+      expect(gateway.asioWebsiteOpenings).toBe(1);
+      expect(await screen.findByText(/painel do ASIO4ALL não precisa ficar aberto/)).toBeInTheDocument();
+
+      const listingsBefore = gateway.requests.filter((command) => command.type === 'listDevices').length;
+      await userEvent.click(screen.getByRole('button', { name: 'Verificar de novo' }));
+
+      expect(gateway.requests.filter((command) => command.type === 'listDevices')).toHaveLength(listingsBefore + 1);
+    });
+
+    it('can be dismissed', async () => {
+      const { gateway } = await renderWithMixer(<App />);
+      gateway.emit({ kind: 'engine', message: devicesWith('driverMissing') });
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Dispensar sugestão de ASIO' }));
+
+      expect(screen.queryByRole('button', { name: 'Baixar ASIO4ALL' })).not.toBeInTheDocument();
+    });
   });
 });

@@ -21,7 +21,8 @@ export interface MixerBridge {
   engineStatus(): Promise<EngineStatus>;
   restartEngine(): Promise<void>;
   installSystemAudioDriver(): Promise<DriverInstallOutcome>;
+  openAsioDriverWebsite(): Promise<void>;
   onEvent(listener: (event: BridgeEvent) => void): () => void;
 }
 
-export type BridgeChannel = 'mixer:request' | 'mixer:status' | 'mixer:restart' | 'mixer:installDriver' | 'mixer:event';
+export type BridgeChannel = 'mixer:request' | 'mixer:status' | 'mixer:restart' | 'mixer:installDriver' | 'mixer:openAsioWebsite' | 'mixer:event';

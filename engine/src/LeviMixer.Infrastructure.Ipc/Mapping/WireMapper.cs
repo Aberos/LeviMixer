@@ -10,7 +10,7 @@ namespace LeviMixer.Infrastructure.Ipc.Mapping;
 internal static class WireMapper
 {
     public static DevicesPayload ToWire(AudioDeviceList devices) =>
-        new([.. devices.Inputs.Select(ToWire)], [.. devices.Outputs.Select(ToWire)]);
+        new([.. devices.Inputs.Select(ToWire)], [.. devices.Outputs.Select(ToWire)], devices.Asio.Code);
 
     public static MixerStatePayload ToWire(MixerStatus status) =>
         new(

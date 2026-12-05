@@ -102,6 +102,19 @@ export class MixerStore {
     }
   }
 
+  async openAsioDriverWebsite(): Promise<void> {
+    try {
+      await this.#gateway.openAsioDriverWebsite();
+      this.#update({ asioSuggestion: 'openedWebsite' });
+    } catch (error) {
+      this.#update({ error: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
+  dismissAsioSuggestion(): void {
+    this.#update({ asioSuggestion: 'dismissed' });
+  }
+
   dismissError(): void {
     this.#update({ error: null });
   }

@@ -1,4 +1,4 @@
-import type { EngineCommand, EngineReply, MixerState } from '@levimixer/protocol';
+import type { AsioSupport, EngineCommand, EngineReply, MixerState } from '@levimixer/protocol';
 import type { BridgeEvent, DriverInstallOutcome, EngineStatus } from '../../shared/bridge.ts';
 import type { MixerGateway } from '../application/mixerGateway.ts';
 
@@ -22,6 +22,8 @@ export class FakeMixerGateway implements MixerGateway {
   driverInstalls = 0;
   driverInstallOutcome: DriverInstallOutcome = 'installed';
   driverInstallFailure: string | null = null;
+  asioWebsiteOpenings = 0;
+  asioSupport: AsioSupport = 'unavailable';
   holdDriverInstall = false;
   failNextWith: string | null = null;
   #finishDriverInstall: () => void = () => undefined;
@@ -57,6 +59,11 @@ export class FakeMixerGateway implements MixerGateway {
     return this.driverInstallFailure === null ? Promise.resolve(this.driverInstallOutcome) : Promise.reject(new Error(this.driverInstallFailure));
   }
 
+  openAsioDriverWebsite(): Promise<void> {
+    this.asioWebsiteOpenings++;
+    return Promise.resolve();
+  }
+
   finishDriverInstall(): void {
     this.#finishDriverInstall();
   }
@@ -81,6 +88,7 @@ export class FakeMixerGateway implements MixerGateway {
           payload: {
             inputs: [{ id: 'umc22-in', name: 'UMC22', channelCount: 2, isDefault: true }],
             outputs: [{ id: 'umc22-out', name: 'UMC22', channelCount: 2, isDefault: true }],
+            asioSupport: this.asioSupport,
           },
         };
       default:

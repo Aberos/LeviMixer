@@ -9,7 +9,7 @@ describe('EngineClient', () => {
     const client = new EngineClient(transport, 100);
 
     const reply = client.request({ type: 'listDevices' });
-    transport.emit({ type: 'devices', requestId: transport.sent[0]?.['requestId'], payload: { inputs: [], outputs: [] } });
+    transport.emit({ type: 'devices', requestId: transport.sent[0]?.['requestId'], payload: { inputs: [], outputs: [], asioSupport: 'unavailable' } });
 
     await expect(reply).resolves.toMatchObject({ type: 'devices' });
   });

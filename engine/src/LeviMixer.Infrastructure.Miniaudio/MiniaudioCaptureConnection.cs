@@ -10,6 +10,8 @@ internal sealed unsafe class MiniaudioCaptureConnection : IDisposable
 {
     private const int Channels = 2;
 
+    private static readonly MaShareMode[] ShareModesByPreference = [MaShareMode.Exclusive, MaShareMode.Shared];
+
     private readonly ISampleWriter _destination;
     private readonly NativeDevice _native;
     private readonly StreamFormat _format;
@@ -57,18 +59,40 @@ internal sealed unsafe class MiniaudioCaptureConnection : IDisposable
 
     private void Initialize(MiniaudioContext context)
     {
+        InitializeDevice(context);
+        _isInitialized = true;
+        MiniaudioResult.EnsureSuccess(MiniAudio.DeviceStart(ref *_native.Device), "Capture device start");
+    }
+
+    private void InitializeDevice(MiniaudioContext context)
+    {
+        var result = MaResult.Error;
+        foreach (var shareMode in ShareModesByPreference)
+        {
+            var config = CreateConfig(shareMode);
+            result = MiniAudio.DeviceInit(ref *context.Handle, in config, ref *_native.Device);
+            if (result == MaResult.Success)
+            {
+                return;
+            }
+        }
+
+        MiniaudioResult.EnsureSuccess(result, "Capture device initialization");
+    }
+
+    private MaDeviceConfig CreateConfig(MaShareMode shareMode)
+    {
         var config = MiniAudio.DeviceConfigInit(MaDeviceType.Capture);
         config.SampleRate = (uint)_format.SampleRate;
         config.PeriodSizeInFrames = (uint)_format.BufferFrames;
         config.PerformanceProfile = MaPerformanceProfile.LowLatency;
         config.Capture.PDeviceID = _native.CaptureId;
+        config.Capture.ShareMode = shareMode;
         config.Capture.Format = MaFormat.F32;
         config.Capture.Channels = Channels;
         config.DataCallback = (delegate* unmanaged[Cdecl]<MaDevice*, void*, void*, uint, void>)&OnData;
         config.PUserData = (void*)GCHandle.ToIntPtr(_self);
-        MiniaudioResult.EnsureSuccess(MiniAudio.DeviceInit(ref *context.Handle, in config, ref *_native.Device), "Capture device initialization");
-        _isInitialized = true;
-        MiniaudioResult.EnsureSuccess(MiniAudio.DeviceStart(ref *_native.Device), "Capture device start");
+        return config;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]

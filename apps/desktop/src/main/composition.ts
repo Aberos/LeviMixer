@@ -8,6 +8,7 @@ import { RestoreSession } from './application/restoreSession.ts';
 import { SessionAutosave } from './application/sessionAutosave.ts';
 import { SessionKeeper } from './application/sessionKeeper.ts';
 import { SessionTracker } from './domain/sessionTracker.ts';
+import { asio4allWebsite } from './infrastructure/asio4all.ts';
 import { resolveEngineCommandLine } from './infrastructure/engineCommandLine.ts';
 import { httpDownload } from './infrastructure/httpDownload.ts';
 import { JsonSessionRepository } from './infrastructure/jsonSessionRepository.ts';
@@ -62,6 +63,7 @@ export class DesktopComposition {
       sessionKeeper: this.#sessionKeeper,
       restartEngine: () => this.#startEngine(),
       installSystemAudioDriver: (onProgress) => this.#installSystemAudioDriver.execute(onProgress),
+      openAsioDriverWebsite: () => shell.openExternal(asio4allWebsite),
       target: () => this.#window?.webContents ?? null,
     });
     this.#window = createMainWindow({

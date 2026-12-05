@@ -11,6 +11,7 @@ const bridge: MixerBridge = {
   engineStatus: () => ipcRenderer.invoke(channel('mixer:status')),
   restartEngine: () => ipcRenderer.invoke(channel('mixer:restart')),
   installSystemAudioDriver: () => ipcRenderer.invoke(channel('mixer:installDriver')),
+  openAsioDriverWebsite: () => ipcRenderer.invoke(channel('mixer:openAsioWebsite')),
   onEvent: (listener) => {
     const handler = (_event: IpcRendererEvent, bridgeEvent: BridgeEvent): void => listener(bridgeEvent);
     ipcRenderer.on(channel('mixer:event'), handler);

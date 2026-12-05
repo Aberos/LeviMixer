@@ -113,6 +113,16 @@ body {
   color: #ffb3b3;
 }
 
+.banner-info {
+  background: #162a3a;
+  color: #a8d4ff;
+}
+
+.banner-info .banner-close {
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
 .banner-close,
 .button {
   color: inherit;

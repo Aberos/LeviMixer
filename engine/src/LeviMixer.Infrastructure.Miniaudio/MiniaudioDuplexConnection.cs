@@ -10,6 +10,13 @@ internal sealed unsafe class MiniaudioDuplexConnection : IAudioConnection
 {
     private const int OutputChannelCount = 2;
 
+    private static readonly DuplexShareModes[] ShareModesByPreference =
+    [
+        new(MaShareMode.Exclusive, MaShareMode.Exclusive),
+        new(MaShareMode.Shared, MaShareMode.Exclusive),
+        new(MaShareMode.Shared, MaShareMode.Shared),
+    ];
+
     private readonly IAudioBlockProcessor _processor;
     private readonly NativeDevice _native;
     private readonly int _inputChannelCount;
@@ -60,22 +67,39 @@ internal sealed unsafe class MiniaudioDuplexConnection : IAudioConnection
 
     private void Initialize(MiniaudioContext context)
     {
-        var config = CreateConfig();
-        MiniaudioResult.EnsureSuccess(MiniAudio.DeviceInit(ref *context.Handle, in config, ref *_native.Device), "Audio device initialization");
+        InitializeDevice(context);
         _isInitialized = true;
         MiniaudioResult.EnsureSuccess(MiniAudio.DeviceStart(ref *_native.Device), "Audio device start");
     }
 
-    private MaDeviceConfig CreateConfig()
+    private void InitializeDevice(MiniaudioContext context)
+    {
+        var result = MaResult.Error;
+        foreach (var shareModes in ShareModesByPreference)
+        {
+            var config = CreateConfig(shareModes);
+            result = MiniAudio.DeviceInit(ref *context.Handle, in config, ref *_native.Device);
+            if (result == MaResult.Success)
+            {
+                return;
+            }
+        }
+
+        MiniaudioResult.EnsureSuccess(result, "Audio device initialization");
+    }
+
+    private MaDeviceConfig CreateConfig(DuplexShareModes shareModes)
     {
         var config = MiniAudio.DeviceConfigInit(MaDeviceType.Duplex);
         config.SampleRate = (uint)Request.Format.SampleRate;
         config.PeriodSizeInFrames = (uint)Request.Format.BufferFrames;
         config.PerformanceProfile = MaPerformanceProfile.LowLatency;
         config.Capture.PDeviceID = _native.CaptureId;
+        config.Capture.ShareMode = shareModes.Capture;
         config.Capture.Format = MaFormat.F32;
         config.Capture.Channels = (uint)_inputChannelCount;
         config.Playback.PDeviceID = _native.PlaybackId;
+        config.Playback.ShareMode = shareModes.Playback;
         config.Playback.Format = MaFormat.F32;
         config.Playback.Channels = OutputChannelCount;
         config.DataCallback = (delegate* unmanaged[Cdecl]<MaDevice*, void*, void*, uint, void>)&OnData;

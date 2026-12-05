@@ -11,6 +11,7 @@ export interface RendererBridgeDependencies {
   readonly sessionKeeper: SessionKeeper;
   readonly restartEngine: () => Promise<void>;
   readonly installSystemAudioDriver: (onProgress: (progress: DriverInstallProgress) => void) => Promise<DriverInstallOutcome>;
+  readonly openAsioDriverWebsite: () => Promise<void>;
   readonly target: () => WebContents | null;
 }
 
@@ -19,11 +20,12 @@ const channels = {
   status: 'mixer:status',
   restart: 'mixer:restart',
   installDriver: 'mixer:installDriver',
+  openAsioWebsite: 'mixer:openAsioWebsite',
   event: 'mixer:event',
 } as const satisfies Record<string, BridgeChannel>;
 
 export function registerRendererBridge(dependencies: RendererBridgeDependencies): void {
-  const { ipc, supervisor, sessionKeeper, restartEngine, installSystemAudioDriver, target } = dependencies;
+  const { ipc, supervisor, sessionKeeper, restartEngine, installSystemAudioDriver, openAsioDriverWebsite, target } = dependencies;
   const publish = (event: BridgeEvent): void => target()?.send(channels.event, event);
 
   ipc.handle(channels.request, (_event, command: unknown): Promise<EngineReply> => {
@@ -37,6 +39,7 @@ export function registerRendererBridge(dependencies: RendererBridgeDependencies)
   ipc.handle(channels.status, (): EngineStatus => supervisor.status);
   ipc.handle(channels.restart, () => restartEngine());
   ipc.handle(channels.installDriver, () => installSystemAudioDriver((progress) => publish({ kind: 'driverInstall', progress })));
+  ipc.handle(channels.openAsioWebsite, () => openAsioDriverWebsite());
 
   supervisor.onMessage((message) => publish({ kind: 'engine', message }));
   supervisor.onStatus((status) => publish({ kind: 'status', status }));

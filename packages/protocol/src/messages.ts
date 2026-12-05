@@ -7,9 +7,12 @@ export interface AudioEndpoint {
   readonly isDefault: boolean;
 }
 
+export type AsioSupport = 'unavailable' | 'driverMissing' | 'ready';
+
 export interface DeviceList {
   readonly inputs: readonly AudioEndpoint[];
   readonly outputs: readonly AudioEndpoint[];
+  readonly asioSupport: AsioSupport;
 }
 
 export interface ConnectionState {
