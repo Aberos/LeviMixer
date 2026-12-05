@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.2](https://github.com/Aberos/LeviMixer/compare/v1.2.1...v1.2.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* corrigido bugs de uso no windows ([7db022d](https://github.com/Aberos/LeviMixer/commit/7db022d42dcd2f72c07f25f71d026d754ce36329))
+
 ## [1.2.1](https://github.com/Aberos/LeviMixer/compare/v1.2.0...v1.2.1) (2026-11-16)
 
 
